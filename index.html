@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BHVSH — Video Editor &amp; Post-Production Studio</title>
+  <meta name="description" content="BHVSH is a cinematic video editing, color grading, and post-production studio crafting wedding films, commercials, YouTube documentaries, and music reels." />
+
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:title" content="BHVSH — Video Editor &amp; Post-Production Studio" />
+  <meta property="og:description" content="Wedding films, commercials, YouTube documentaries, and beat-locked reels. Cut, graded, and finished by BHVSH." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="hero-frames/ezgif-frame-075.jpg" />
+  <meta name="theme-color" content="#06080b" />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="256x256" href="favicon.png" />
+  <link rel="shortcut icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="favicon.png" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,600&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Lenis CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.css" />
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- Scroll Progress Bar -->
+  <div id="scroll-progress-bar"></div>
+
+  <!-- Production Slate Preloader -->
+  <div class="opening-slate" id="preloader" aria-label="Production slate">
+    <button class="skip-slate" id="skip-slate" type="button">Skip intro</button>
+    <div class="slate-card">
+      <div class="slate-head">
+        <span>Production slate</span>
+        <span>BHVSH Studio</span>
+      </div>
+      <div class="clapper" id="clapper">
+        <span class="clapper-bar"></span>
+        <span class="clapper-bar clapper-bar--second"></span>
+        <span class="clapper-bar clapper-bar--third"></span>
+      </div>
+      <div class="slate-body">
+        <p class="slate-prod">PROD: BHVSH</p>
+        <div class="slate-fields">
+          <span>ROLL <b>01</b></span>
+          <span>SCENE <b>01</b></span>
+          <span>TAKE <b>&infin;</b></span>
+        </div>
+        <div class="slate-foot">
+          <span>Video Editor &amp; Colorist</span>
+          <time id="slate-live-date"></time>
+        </div>
+        <div class="loader-bar-container">
+          <div class="loader-bar" id="loader-bar"></div>
+        </div>
+      </div>
+    </div>
+    <p class="slate-hint" id="loader-status">BUFFERING TIMELINE 0%</p>
+  </div>
+
+  <!-- Navigation Header -->
+  <header class="header-nav">
+    <a href="#hero" class="nav-logo">
+      <span class="nav-rec-dot"></span>
+      <span>BHVSH</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#explainer">Services</a></li>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#grades">Color Lab</a></li>
+      <li><a href="#packages">Packages</a></li>
+    </ul>
+    <a href="#contact" class="nav-cta">BOOK AN EDIT</a>
+  </header>
+
+  <main>
+    <!-- SECTION 1: HERO CANVAS SCROLL -->
+    <section class="hero-section" id="hero">
+      <div class="hero-sticky">
+        <canvas id="hero-canvas"></canvas>
+        <div class="hero-vignette"></div>
+
+        <div class="hero-overlay-container">
+          <div class="hero-overlay" id="overlay-1">
+            <p class="overlay-eyebrow">POST-PRODUCTION &amp; FILM EDITING</p>
+            <h1 class="overlay-title-brand">BHVSH</h1>
+            <p class="overlay-subtitle">Raw motion, shaped into cinema.</p>
+          </div>
+          <div class="hero-overlay" id="overlay-2">
+            <h2 class="overlay-heading">Every cut commands the pace.</h2>
+          </div>
+          <div class="hero-overlay" id="overlay-3">
+            <h2 class="overlay-heading">Precision at every keyframe.</h2>
+          </div>
+          <div class="hero-overlay" id="overlay-4">
+            <h2 class="overlay-heading">Where vision meets the timeline.</h2>
+          </div>
+          <div class="hero-overlay overlay-tagline" id="overlay-5">
+            BHVSH STUDIO &bull; WEDDING FILMS, COMMERCIALS, YOUTUBE &amp; REELS.
+          </div>
+        </div>
+
+        <div class="hero-scroll-cue" id="hero-scroll-cue">
+          <span>SCROLL TO SCRUB TIMELINE</span>
+          <span class="scroll-cue-line"></span>
+        </div>
+
+        <div class="hero-hud-bar">
+          <div class="hud-pill">
+            <span class="nav-rec-dot"></span>
+            <span id="hud-timecode">TC 00:00:00:00</span>
+          </div>
+          <div class="hud-pill" id="hud-frame">FR 001 / 300 &bull; 24 FPS</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: STICKY SERVICES EXPLAINER (4 SCROLLS) -->
+    <section class="explainer-section" id="explainer">
+      <div class="explainer-left">
+        <!-- SERVICES STICKY IMAGES: Swap src="hero-frames/..." to change each scroll service visual -->
+        <div class="explainer-img-stack">
+          <img src="hero-frames/ezgif-frame-010.jpg" alt="Wedding &amp; Action Storytelling" class="explainer-img active" id="exp-img-1" />
+          <img src="hero-frames/ezgif-frame-075.jpg" alt="Commercial Timeline and Color Wheels" class="explainer-img" id="exp-img-2" />
+          <img src="hero-frames/ezgif-frame-155.jpg" alt="YouTube &amp; Documentary Precision" class="explainer-img" id="exp-img-3" />
+          <img src="hero-frames/ezgif-frame-295.jpg" alt="BHVSH Lead Video Editor" class="explainer-img" id="exp-img-4" />
+        </div>
+      </div>
+      <div class="explainer-right">
+        <div class="explainer-panel" data-index="0">
+          <span class="panel-num">01 / WEDDING FILMS</span>
+          <h2 class="panel-title">WEDDING EDITS</h2>
+          <p class="panel-desc">Cinematic wedding highlights, multi-cam ceremony syncing, and emotional vow-driven storytelling. We weave ambient sound, timeless music pacing, and warm film color grades into films families replay for decades.</p>
+        </div>
+        <div class="explainer-panel" data-index="1">
+          <span class="panel-num">02 / BRAND &amp; AD SPOTS</span>
+          <h2 class="panel-title">COMMERCIALS</h2>
+          <p class="panel-desc">High-converting brand campaigns, product launches, and kinetic action spots engineered to hook viewers inside the first two seconds with punchy sound design, clean motion graphics, and broadcast-grade color.</p>
+        </div>
+        <div class="explainer-panel" data-index="2">
+          <span class="panel-num">03 / LONG-FORM STORY</span>
+          <h2 class="panel-title">YOUTUBE &amp; DOCU</h2>
+          <p class="panel-desc">Retention-focused YouTube edits, creator documentaries, and narrative essays built with seamless J-cuts, expressive B-roll layering, and rhythmic pacing that holds attention from cold open to final frame.</p>
+        </div>
+        <div class="explainer-panel" data-index="3">
+          <span class="panel-num">04 / SHORT-FORM &amp; PERFORMANCE</span>
+          <h2 class="panel-title">REELS &amp; MUSIC VIDEOS</h2>
+          <p class="panel-desc">Beat-locked music videos, automotive and sports speed-ramping, and vertical 9:16 social cutdowns crafted with sharp transitions, tactile foley, and unmistakable visual rhythm.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS & TOOLSTACK TRUST BAR -->
+    <section class="stats-bar" id="stats">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-value">140+</div>
+          <div class="stat-label">Films &amp; Campaigns Cut</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">18M+</div>
+          <div class="stat-label">Organic Client Views</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">48–72H</div>
+          <div class="stat-label">Rapid First-Cut Turnaround</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">10-BIT</div>
+          <div class="stat-label">DaVinci &bull; Premiere &bull; AE</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILTERABLE SHOWREEL & PORTFOLIO GALLERY -->
+    <section class="work-section" id="work">
+      <div class="section-header-centered">
+        <span class="section-eyebrow">SELECTED REELS</span>
+        <h2 class="section-title-main">Recent Cuts by BHVSH</h2>
+        <p class="section-subtitle-muted">Filter by category and click any edit to open the cinema reel player.</p>
+      </div>
+
+      <div class="work-filters" id="work-filters">
+        <button type="button" class="filter-btn active" data-filter="all">All Edits</button>
+        <button type="button" class="filter-btn" data-filter="weddings">Weddings</button>
+        <button type="button" class="filter-btn" data-filter="commercials">Commercials</button>
+        <button type="button" class="filter-btn" data-filter="youtube">YouTube &amp; Docu</button>
+        <button type="button" class="filter-btn" data-filter="reels">Reels &amp; Music</button>
+      </div>
+
+      <!-- RECENT CUTS VIDEO GALLERY: Change data-video="videos/..." for the lightbox player & <img src="..."> for card thumbnail -->
+      <div class="work-grid">
+        <article class="work-card" data-category="weddings" data-video="videos/ref-05-wedding-film.webm" data-title="Aarav &amp; Meera — Destination Wedding Film" data-meta="WEDDING EDIT • 04:15 • 4K KODAK 2383" data-desc="Multi-cam vow sync, licensed orchestral score swell, and warm film emulation grade delivered in 72 hours.">
+          <div class="work-thumb-wrap">
+            <img src="hero-frames/ezgif-frame-295.jpg" alt="Wedding Film Preview" class="work-thumb lut-wedding" />
+            <div class="work-play-btn">&#9654;</div>
+            <span class="work-duration">04:15</span>
+          </div>
+          <div class="work-body">
+            <div>
+              <div class="work-meta">Wedding Film</div>
+              <h3 class="work-title">Aarav &amp; Meera — Destination Highlight</h3>
+            </div>
+            <p class="work-spec">Sony FX3 &bull; Multi-Cam Vows &bull; Kodak 2383 Grade</p>
+          </div>
+        </article>
+
+        <article class="work-card" data-category="commercials" data-video="videos/ref-01-kinetic-action.webm" data-title="Apex Trail — Downhill Brand Commercial" data-meta="COMMERCIAL • 01:10 • SPEED RAMPS &amp; FOLEY" data-desc="High-velocity MTB campaign cut with optical-flow speed ramps, dirt foley layers, and punchy 16:9 + 9:16 deliverables.">
+          <div class="work-thumb-wrap">
+            <img src="hero-frames/ezgif-frame-010.jpg" alt="Commercial Action Preview" class="work-thumb lut-kodak" />
+            <div class="work-play-btn">&#9654;</div>
+            <span class="work-duration">01:10</span>
+          </div>
+          <div class="work-body">
+            <div>
+              <div class="work-meta">Commercial Spot</div>
+              <h3 class="work-title">Apex Trail — Downhill Launch</h3>
+            </div>
+            <p class="work-spec">RED Komodo &bull; Custom Foley &bull; 16:9 + 9:16 Cutdowns</p>
+          </div>
+        </article>
+
+        <article class="work-card" data-category="youtube" data-video="videos/ref-06-youtube-docu.webm" data-title="Inside the Post-Production Lab" data-meta="YOUTUBE DOCU • 14:28 • RETENTION CUT" data-desc="Long-form documentary essay engineered with rhythmic J-cuts, dynamic scope overlays, and -14 LUFS dialogue clarity.">
+          <div class="work-thumb-wrap">
+            <img src="hero-frames/ezgif-frame-075.jpg" alt="YouTube Documentary Preview" class="work-thumb" />
+            <div class="work-play-btn">&#9654;</div>
+            <span class="work-duration">14:28</span>
+          </div>
+          <div class="work-body">
+            <div>
+              <div class="work-meta">YouTube &amp; Docu</div>
+              <h3 class="work-title">Inside the Midnight Edit Suite</h3>
+            </div>
+            <p class="work-spec">Narrative Pacing &bull; Sound Design &bull; Motion Callouts</p>
+          </div>
+        </article>
+
+        <article class="work-card" data-category="reels" data-video="videos/ref-03-tactile-edit.webm" data-title="Kinetic Studio — Creator Reel Pack" data-meta="REELS / 9:16 • 00:45 • BEAT-LOCKED" data-desc="Fast-paced vertical reel series built around tactile macro shots, percussive transitions, and bold kinetic captions.">
+          <div class="work-thumb-wrap">
+            <img src="hero-frames/ezgif-frame-155.jpg" alt="Reels Edit Preview" class="work-thumb lut-tungsten" />
+            <div class="work-play-btn">&#9654;</div>
+            <span class="work-duration">00:45</span>
+          </div>
+          <div class="work-body">
+            <div>
+              <div class="work-meta">Reels &amp; Short-Form</div>
+              <h3 class="work-title">Kinetic Desk &amp; Gear Showcase</h3>
+            </div>
+            <p class="work-spec">Beat-Synced Cuts &bull; Speed Curves &bull; 9:16 Vertical</p>
+          </div>
+        </article>
+
+        <article class="work-card" data-category="commercials" data-video="videos/ref-02-color-scopes.webm" data-title="Veloce Pro — Color &amp; Product Anthem" data-meta="COMMERCIAL • 01:00 • TEAL &amp; TUNGSTEN" data-desc="Sleek product anthem pairing moody studio lighting with calibrated Rec.709 color consistency.">
+          <div class="work-thumb-wrap">
+            <img src="hero-frames/ezgif-frame-060.jpg" alt="Product Commercial Preview" class="work-thumb" />
+            <div class="work-play-btn">&#9654;</div>
+            <span class="work-duration">01:00</span>
+          </div>
+          <div class="work-body">
+            <div>
+              <div class="work-meta">Brand Film</div>
+              <h3 class="work-title">Veloce Pro — Hardware Anthem</h3>
+            </div>
+            <p class="work-spec">10-Bit ProRes &bull; DaVinci Grade &bull; Motion Titles</p>
+          </div>
+        </article>
+
+        <article class="work-card" data-category="reels" data-video="videos/ref-04-studio-finish.webm" data-title="Nocturne — Studio Session Music Cut" data-meta="MUSIC VIDEO • 02:54 • HALATION &amp; GRAIN" data-desc="Intimate studio performance edit with subtle 16mm halation, rhythmic B-cam cuts, and atmospheric sound bridges.">
+          <div class="work-thumb-wrap">
+            <img src="hero-frames/ezgif-frame-240.jpg" alt="Music Video Preview" class="work-thumb lut-tungsten" />
+            <div class="work-play-btn">&#9654;</div>
+            <span class="work-duration">02:54</span>
+          </div>
+          <div class="work-body">
+            <div>
+              <div class="work-meta">Music Video</div>
+              <h3 class="work-title">Nocturne — Late Night Session</h3>
+            </div>
+            <p class="work-spec">16mm Film Grain &bull; Performance Sync &bull; Stereo Master</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 3: HORIZONTAL POST-PRODUCTION RAIL -->
+    <section class="horizontal-section" id="craft-rail">
+      <!-- CRAFT RAIL VIDEOS: Swap src="videos/..." on each <video class="craft-video"> panel -->
+      <div class="horizontal-track" id="craft-track">
+
+        <div class="craft-panel">
+          <video class="craft-video" autoplay muted loop playsinline preload="metadata" src="videos/ref-01-kinetic-action.webm"></video>
+          <div class="craft-card">
+            <span class="craft-step">01 / KINETIC PACING</span>
+            <h3 class="craft-heading">Motion in the Cut</h3>
+            <p class="craft-text">Cutting on action and momentum so high-velocity trails, sports, and commercial footage hit with visceral clarity.</p>
+          </div>
+        </div>
+
+        <div class="craft-panel">
+          <video class="craft-video" autoplay muted loop playsinline preload="metadata" src="videos/ref-02-color-scopes.webm"></video>
+          <div class="craft-card">
+            <span class="craft-step">02 / CHROMATIC SCIENCE</span>
+            <h3 class="craft-heading">Scopes &amp; Color Wheels</h3>
+            <p class="craft-text">Balanced skin tones, rich shadow density, and custom film-emulation LUTs verified on calibrated reference monitors.</p>
+          </div>
+        </div>
+
+        <div class="craft-panel">
+          <video class="craft-video" autoplay muted loop playsinline preload="metadata" src="videos/ref-03-tactile-edit.webm"></video>
+          <div class="craft-card">
+            <span class="craft-step">03 / TACTILE WORKFLOW</span>
+            <h3 class="craft-heading">Zero-Friction Control</h3>
+            <p class="craft-text">Dedicated hardware macros, rapid timeline scrubbing, and custom audio stems engineered for tight commercial turnarounds.</p>
+          </div>
+        </div>
+
+        <div class="craft-panel">
+          <video class="craft-video" autoplay muted loop playsinline preload="metadata" src="videos/ref-04-studio-finish.webm"></video>
+          <div class="craft-card">
+            <span class="craft-step">04 / STUDIO FINISH</span>
+            <h3 class="craft-heading">Directed by BHVSH</h3>
+            <p class="craft-text">Every project receives hands-on creative attention from rough assembly through final sound mix and master export.</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 4: PARALLAX STATEMENT -->
+    <section class="parallax-statement-section" id="statement">
+      <img src="hero-frames/ezgif-frame-075.jpg" alt="BHVSH Editing Timeline" class="parallax-bg" id="statement-bg" />
+      <div class="statement-content">
+        <blockquote class="statement-quote">
+          &ldquo;A great edit is invisible &mdash; you don&rsquo;t notice the cuts, you only feel the pulse.&rdquo;
+        </blockquote>
+        <p class="statement-author">BHVSH &bull; POST-PRODUCTION STUDIO</p>
+      </div>
+    </section>
+
+    <!-- SECTION 5: REVERSE PARALLAX COLUMNS -->
+    <section class="columns-section" id="columns">
+      <div class="section-header-centered">
+        <span class="section-eyebrow">CORE DISCIPLINES</span>
+        <h2 class="section-title-main">Built for Story &amp; Retention</h2>
+      </div>
+
+      <div class="columns-grid">
+        <div class="column-card col-up" id="col-1">
+          <div class="column-card-img-wrap">
+            <img src="hero-frames/ezgif-frame-025.jpg" alt="Commercial and Action Editing" class="column-card-img" />
+          </div>
+          <div class="column-card-body">
+            <span class="column-card-phase">DISCIPLINE 01</span>
+            <h3 class="column-card-title">Commercial &amp; Brand Films</h3>
+            <p class="column-card-desc">High-impact campaign edits, product launches, and kinetic action reels engineered to hook viewers inside two seconds.</p>
+          </div>
+        </div>
+
+        <div class="column-card col-down" id="col-2">
+          <div class="column-card-img-wrap">
+            <img src="hero-frames/ezgif-frame-060.jpg" alt="Color Grading and Finishing" class="column-card-img" />
+          </div>
+          <div class="column-card-body">
+            <span class="column-card-phase">DISCIPLINE 02</span>
+            <h3 class="column-card-title">Color Grading &amp; Look Dev</h3>
+            <p class="column-card-desc">Shot-matching, halation, grain structure, and bespoke tonal grades that give digital footage unmistakable theatrical depth.</p>
+          </div>
+        </div>
+
+        <div class="column-card col-up" id="col-3">
+          <div class="column-card-img-wrap">
+            <img src="hero-frames/ezgif-frame-240.jpg" alt="YouTube and Documentary Storytelling" class="column-card-img" />
+          </div>
+          <div class="column-card-body">
+            <span class="column-card-phase">DISCIPLINE 03</span>
+            <h3 class="column-card-title">Weddings &amp; Docu Stories</h3>
+            <p class="column-card-desc">Emotion-first wedding highlights, vows, and long-form YouTube documentaries mixed for cinema and mobile alike.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: BHVSH NLE EDIT BAY (PRECISION AT EVERY STAGE) -->
+    <section class="edit-bay-section" id="grid">
+      <div class="section-header-centered">
+        <span class="section-eyebrow">STUDIO PIPELINE</span>
+        <h2 class="section-title-main">Precision at Every Stage</h2>
+      </div>
+
+      <div class="edit-bay-shell">
+        <div class="bay-head">
+          <p class="bay-eyebrow">PROJECT: BHVSH_STUDIO.prproj</p>
+          <p class="bay-sequence-size">1920 &times; 1080 / 24 FPS / REC.709</p>
+        </div>
+
+        <div class="bay-monitor-grid">
+          <div class="bay-program-wrap">
+            <div class="bay-panel-label">
+              <span>PROGRAM MONITOR</span>
+              <span class="bay-live"><span class="bay-live-dot"></span> LIVE</span>
+            </div>
+            <div class="bay-program-monitor">
+              <video id="bay-video" muted loop playsinline preload="metadata" poster="hero-frames/ezgif-frame-295.jpg"></video>
+              <span class="bay-corner tl" id="bay-corner-tl">CLIP 01 // 24 FPS</span>
+              <span class="bay-corner br" id="bay-corner-br">REC.709</span>
+            </div>
+            <div class="bay-transport" aria-label="Edit bay playback controls">
+              <button type="button" id="bay-prev" aria-label="Previous timeline clip">|&#9664;</button>
+              <button type="button" class="bay-play-button" id="bay-play" aria-label="Play timeline clip" aria-pressed="false">&#9654;</button>
+              <button type="button" id="bay-next" aria-label="Next timeline clip">&#9654;|</button>
+              <span class="bay-transport-divider"></span>
+              <span class="bay-transport-note">CLICK CLIP OR PRESS &#9654; TO PLAY</span>
+            </div>
+          </div>
+
+          <aside class="bay-inspector" aria-live="polite">
+            <div class="bay-panel-label">
+              <span>INSPECTOR</span>
+              <span id="bay-clip-index">01 / 06</span>
+            </div>
+            <div class="bay-inspector-body">
+              <p class="bay-inspector-kicker" id="bay-clip-kicker">STAGE 01 // ACTION INGEST</p>
+              <h3 class="bay-inspector-title"><span id="bay-clip-title">Raw Motion</span><sup id="bay-clip-sup">4K</sup></h3>
+              <p class="bay-inspector-role" id="bay-clip-role">Selects &amp; Kinetic Breakdown</p>
+              <dl class="bay-metadata">
+                <div><dt>FORMAT</dt><dd id="bay-clip-format">16:9 / 9:16</dd></div>
+                <div><dt>CODEC</dt><dd id="bay-clip-codec">10-BIT PRORES</dd></div>
+                <div><dt>STAGE</dt><dd id="bay-clip-stage">ASSEMBLY CUT</dd></div>
+                <div><dt>STATUS</dt><dd><span class="bay-status-pill">SELECTED CUT</span></dd></div>
+              </dl>
+              <p class="bay-inspector-desc" id="bay-clip-desc"></p>
+              <button type="button" class="bay-open-clip" id="bay-open-clip">OPEN IN REEL PLAYER <span>&#8599;</span></button>
+            </div>
+          </aside>
+        </div>
+
+        <div class="bay-timeline-wrap" aria-label="Sequence timeline">
+          <div class="bay-timeline-toolbar">
+            <span class="bay-toolbar-icon">&#9783;</span>
+            <span>SEQUENCE / BHVSH_PIPELINE</span>
+            <span class="bay-toolbar-spacer"></span>
+            <span>24 FPS</span>
+            <span class="bay-toolbar-key">J K L</span>
+            <span class="bay-toolbar-key">&#8984; K</span>
+          </div>
+          <div class="bay-ruler">
+            <span>00:00:00:00</span>
+            <span>00:00:08:00</span>
+            <span>00:00:16:00</span>
+            <span>00:00:24:00</span>
+            <span>00:00:32:00</span>
+            <span>00:00:40:00</span>
+          </div>
+          <div class="bay-timeline" id="bay-timeline">
+            <div class="bay-playhead" id="bay-playhead">
+              <span class="bay-playhead-cap"></span>
+              <span class="bay-playhead-time" id="bay-timecode">00:00:00:00</span>
+            </div>
+            <div class="bay-track-row">
+              <div class="bay-track-name"><b>V2</b><span>&#8978;</span></div>
+              <div class="bay-track-lane" id="bay-track-v2"></div>
+            </div>
+            <div class="bay-track-row">
+              <div class="bay-track-name"><b>V1</b><span>&#9673;</span></div>
+              <div class="bay-track-lane" id="bay-track-v1"></div>
+            </div>
+            <div class="bay-track-row">
+              <div class="bay-track-name"><b>A1</b><span>)))</span></div>
+              <div class="bay-track-lane" id="bay-track-a1"></div>
+            </div>
+          </div>
+          <div class="bay-marker-row">
+            <a href="#work" style="--marker: 22%;"><i></i><span>SELECTED REELS</span></a>
+            <a href="#grades" style="--marker: 58%;"><i></i><span>COLOR LAB</span></a>
+            <a href="#contact" style="--marker: 86%;"><i></i><span>EXPORT / BOOK</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: DRAGGABLE BEFORE/AFTER COLOR LAB & AUDIO A/B -->
+    <section class="grades-section" id="grades">
+      <span class="section-eyebrow">INTERACTIVE COLOR LAB</span>
+      <h2 class="section-title-main">Drag to Compare Raw vs. Grade</h2>
+      <p class="section-subtitle-muted">Slide left or right across the frame, then switch LUT profiles below.</p>
+
+      <div class="compare-stage" id="compare-stage" role="slider" aria-label="Before and after color grade comparison" aria-valuemin="0" aria-valuemax="100" aria-valuenow="52" tabindex="0">
+        <img src="hero-frames/ezgif-frame-001.jpg" alt="Graded Frame" class="compare-layer lut-kodak" id="compare-after-img" />
+        <div class="compare-before-wrap">
+          <img src="hero-frames/ezgif-frame-001.jpg" alt="Raw Log Camera Frame" class="compare-layer lut-raw" />
+        </div>
+        <div class="compare-divider">
+          <div class="compare-handle">&#8644;</div>
+        </div>
+        <div class="compare-badge left">RAW LOG INPUT</div>
+        <div class="compare-badge right" id="grade-badge">LUT // KODAK 2383 FILM</div>
+      </div>
+
+      <div class="grades-row">
+        <button type="button" class="grade-card active" data-lut="lut-kodak" data-label="LUT // KODAK 2383 FILM">
+          <img src="hero-frames/ezgif-frame-001.jpg" alt="Kodak Film Grade" class="grade-thumb lut-kodak" />
+          <span class="grade-name">Kodak 2383 Film</span>
+          <span class="grade-sub">Commercial punch &amp; warm highlights</span>
+        </button>
+        <button type="button" class="grade-card" data-lut="lut-wedding" data-label="LUT // GOLDEN WEDDING FILM">
+          <img src="hero-frames/ezgif-frame-001.jpg" alt="Wedding Warm Grade" class="grade-thumb lut-wedding" />
+          <span class="grade-name">Golden Wedding</span>
+          <span class="grade-sub">Soft skin tones &amp; romantic warmth</span>
+        </button>
+        <button type="button" class="grade-card" data-lut="lut-tungsten" data-label="LUT // TEAL &amp; TUNGSTEN">
+          <img src="hero-frames/ezgif-frame-001.jpg" alt="Teal and Tungsten Grade" class="grade-thumb lut-tungsten" />
+          <span class="grade-name">Teal &amp; Tungsten</span>
+          <span class="grade-sub">Dramatic contrast &amp; music mood</span>
+        </button>
+      </div>
+
+      <!-- Sound Design A/B Synth Comparison -->
+      <div class="audio-ab-card">
+        <div>
+          <span class="section-eyebrow" style="margin-bottom:0.35rem;">SONIC ARCHITECTURE DEMO</span>
+          <h3 class="suite-title" style="margin-bottom:0.2rem;">Hear the Sound Mix Difference</h3>
+          <p class="suite-desc">Compare thin raw camera audio against a warm sub-bass, atmospheric foley &amp; -14 LUFS master bed.</p>
+        </div>
+        <div class="audio-ab-controls">
+          <div class="waveform-bars" id="waveform-bars">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <button type="button" class="audio-pill" id="audio-raw-btn">RAW MIC</button>
+          <button type="button" class="audio-pill" id="audio-master-btn">BHVSH MIX</button>
+          <button type="button" class="audio-pill" id="audio-stop-btn">STOP</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- THE EDIT SUITE & DELIVERABLES -->
+    <section class="suite-section" id="suite">
+      <div class="section-header-centered">
+        <span class="section-eyebrow">THE WORKFLOW</span>
+        <h2 class="section-title-main">Inside the BHVSH Edit Suite</h2>
+      </div>
+
+      <div class="suite-grid">
+        <div class="suite-item">
+          <img src="hero-frames/ezgif-frame-040.jpg" alt="Kinetic Trail Sequence" class="suite-img" />
+          <h3 class="suite-title">Kinetic Sound Design</h3>
+          <p class="suite-desc">Layered whooshes, sub-drops, and organic foley mixed to -14 LUFS for punchy clarity across speakers and headphones.</p>
+        </div>
+        <div class="suite-item">
+          <img src="hero-frames/ezgif-frame-075.jpg" alt="Color Scopes and Timeline" class="suite-img" />
+          <h3 class="suite-title">Color-Managed Suite</h3>
+          <p class="suite-desc">True 10-bit pipeline calibrated for Rec.709 web playback, HDR cinema displays, and consistent cross-platform color.</p>
+        </div>
+        <div class="suite-item">
+          <img src="hero-frames/ezgif-frame-225.jpg" alt="Focused Studio Monitoring" class="suite-img" />
+          <h3 class="suite-title">Dedicated Focus</h3>
+          <p class="suite-desc">Acoustic-treated studio environment built for deep editorial focus, sharp storytelling instincts, and reliable delivery.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="deliverables-section" id="deliverables">
+      <div class="section-header-centered">
+        <span class="section-eyebrow">MASTER EXPORTS</span>
+        <h2 class="section-title-main">Built for Every Screen</h2>
+        <p class="section-subtitle-muted">Every project ships ready for cinema projection, YouTube 4K, and vertical mobile feeds.</p>
+      </div>
+
+      <div class="deliverables-bento">
+        <div class="aspect-showcase">
+          <!-- MASTER EXPORTS VIDEOS: Wide (16:9) & Vertical (9:16) looping reference videos -->
+          <div class="aspect-screens">
+            <div class="aspect-frame aspect-frame--wide">
+              <video autoplay muted loop playsinline preload="metadata" src="videos/ref-01-kinetic-action.webm"></video>
+              <span class="aspect-tag">16:9 // 4K MASTER</span>
+            </div>
+            <div class="aspect-frame aspect-frame--vertical">
+              <video autoplay muted loop playsinline preload="metadata" src="videos/ref-03-tactile-edit.webm"></video>
+              <span class="aspect-tag">9:16 // REEL</span>
+            </div>
+          </div>
+          <div class="aspect-caption-bar">
+            <span>SIMULTANEOUS MULTI-ASPECT DELIVERY</span>
+            <span>REC.709 &bull; -14 LUFS</span>
+          </div>
+        </div>
+
+        <div class="export-spec-grid">
+          <div class="export-spec-card">
+            <span class="export-spec-num">01 // MASTER CODEC</span>
+            <h3 class="export-spec-title">4K ProRes 422 HQ</h3>
+            <p class="export-spec-desc">High-bitrate broadcast masters alongside crisp web-ready H.265 / MP4 exports.</p>
+          </div>
+          <div class="export-spec-card">
+            <span class="export-spec-num">02 // ASPECT REFRAMES</span>
+            <h3 class="export-spec-title">16:9 + 9:16 Cuts</h3>
+            <p class="export-spec-desc">Intentional subject-tracked vertical reframes for Instagram Reels, Shorts, and TikTok.</p>
+          </div>
+          <div class="export-spec-card">
+            <span class="export-spec-num">03 // AUDIO &amp; CAPTIONS</span>
+            <h3 class="export-spec-title">Stems &amp; SRT Files</h3>
+            <p class="export-spec-desc">Separated dialogue, music, and SFX stems plus timed caption files for global reach.</p>
+          </div>
+          <div class="export-spec-card">
+            <span class="export-spec-num">04 // TURNAROUND</span>
+            <h3 class="export-spec-title">48–72H First Cut</h3>
+            <p class="export-spec-desc">Timecoded cloud review links and full NLE project archive backup upon final sign-off.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PACKAGES & PRICING TIERS -->
+    <section class="packages-section" id="packages">
+      <div class="section-header-centered">
+        <span class="section-eyebrow">TRANSPARENT TIERS</span>
+        <h2 class="section-title-main">Edit Packages &amp; Retainers</h2>
+        <p class="section-subtitle-muted">Select a tier to pre-fill your project estimate below.</p>
+      </div>
+
+      <div class="packages-grid">
+        <div class="package-card">
+          <div>
+            <span class="package-badge">01 // SHORT-FORM</span>
+            <h3 class="package-name">Reels &amp; Social Pack</h3>
+            <div class="package-price">From $150 / edit</div>
+            <ul class="package-list">
+              <li>30–60s beat-locked 9:16 or 16:9 cut</li>
+              <li>Speed ramps, kinetic captions &amp; SFX</li>
+              <li>Custom color grade match</li>
+              <li>1 round of timecoded revisions</li>
+              <li>48-hour rapid turnaround</li>
+            </ul>
+          </div>
+          <button type="button" class="package-cta" data-package-type="Reels / Music Video" data-package-len="Under 60s">ESTIMATE REEL PACK</button>
+        </div>
+
+        <div class="package-card featured">
+          <div>
+            <span class="package-badge">02 // MOST POPULAR</span>
+            <h3 class="package-name">Wedding &amp; Commercial Film</h3>
+            <div class="package-price">From $450 / film</div>
+            <ul class="package-list">
+              <li>2–8 min story-driven master film</li>
+              <li>Multi-cam sync &amp; clean vow/dialogue mix</li>
+              <li>Full DaVinci Resolve film emulation grade</li>
+              <li>Bonus 60s vertical teaser cutdown</li>
+              <li>2 revision rounds via cloud review</li>
+            </ul>
+          </div>
+          <button type="button" class="package-cta" data-package-type="Wedding Edit" data-package-len="2–5 mins">ESTIMATE FILM EDIT</button>
+        </div>
+
+        <div class="package-card">
+          <div>
+            <span class="package-badge">03 // CREATOR PARTNER</span>
+            <h3 class="package-name">Monthly Studio Retainer</h3>
+            <div class="package-price">From $1,600 / mo</div>
+            <ul class="package-list">
+              <li>4 long-form YouTube/Docu edits + 8 reels</li>
+              <li>Dedicated timeline priority slot</li>
+              <li>Retention hook &amp; pacing optimization</li>
+              <li>Full audio stems, SRT &amp; project archive</li>
+              <li>Direct Slack / WhatsApp studio access</li>
+            </ul>
+          </div>
+          <button type="button" class="package-cta" data-package-type="YouTube / Docu" data-package-len="10+ mins">BOOK RETAINER SLOT</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLIENT TESTIMONIALS -->
+    <section class="testimonials-section" id="testimonials">
+      <div class="section-header-centered">
+        <span class="section-eyebrow">CLIENT VOICES</span>
+        <h2 class="section-title-main">Trusted by Filmmakers &amp; Brands</h2>
+      </div>
+
+      <div class="testimonials-grid">
+        <div class="testimonial-card">
+          <p class="testimonial-quote">&ldquo;BHVSH turned 120 GB of chaotic destination wedding footage into the most emotional 4-minute film we&rsquo;ve ever delivered.&rdquo;</p>
+          <div>
+            <div class="testimonial-author">Rohan Kapoor</div>
+            <div class="testimonial-role">Lead Cinematographer, Lumiere Weddings</div>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <p class="testimonial-quote">&ldquo;Our mountain-bike launch spot outperformed our previous agency ads by 3x. The pacing and foley design hit like a cinema trailer.&rdquo;</p>
+          <div>
+            <div class="testimonial-author">Maya Lin</div>
+            <div class="testimonial-role">Brand Director, Apex Outdoor</div>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <p class="testimonial-quote">&ldquo;Retention jumped from 41% to 63% on our documentary episodes once BHVSH took over the timeline and sound mix.&rdquo;</p>
+          <div>
+            <div class="testimonial-author">Devon Mercer</div>
+            <div class="testimonial-role">Creator, 480K+ YouTube Subscribers</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 8: OPEN STUDIO EXPORT DESK & WHATSAPP BOOKING -->
+    <section class="contact-section" id="contact">
+      <img src="hero-frames/ezgif-frame-260.jpg" alt="BHVSH Studio Background" class="contact-bg" />
+      <div class="export-desk">
+        <div class="export-desk-left">
+          <span class="section-eyebrow">FINAL MARKER // EXPORT BRIEF</span>
+          <h2>Let&rsquo;s cut your<br><em>next story.</em></h2>
+          <p class="export-desk-copy">Select your edit format and add-ons on the right to preview your scope, then launch WhatsApp with your project brief pre-filled.</p>
+
+          <div class="render-readout" aria-live="polite">
+            <div class="render-row"><span>SEQUENCE</span><strong id="readout-type">Wedding Edit</strong></div>
+            <div class="render-row"><span>CUT &amp; ADD-ONS</span><strong id="readout-format">2–5 mins • Custom Color Grade</strong></div>
+            <div class="render-row"><span>TURNAROUND</span><strong id="readout-eta">72H DELIVERY</strong></div>
+            <div class="render-row"><span>ESTIMATE</span><strong class="accent" id="readout-price">FROM $570</strong></div>
+            <div class="render-row"><span>STUDIO LINE</span><strong class="live">&bull; OPEN ON WHATSAPP</strong></div>
+          </div>
+        </div>
+
+        <div class="export-desk-right">
+          <form id="booking-form">
+            <div class="estimator-group">
+              <span class="estimator-label">01 // Project Type</span>
+              <div class="chip-row" data-group="type">
+                <button type="button" class="choice-chip active" data-val="Wedding Edit" data-base="450">Wedding Edit</button>
+                <button type="button" class="choice-chip" data-val="Commercial / Brand" data-base="550">Commercial / Brand</button>
+                <button type="button" class="choice-chip" data-val="YouTube / Docu" data-base="350">YouTube / Docu</button>
+                <button type="button" class="choice-chip" data-val="Reels / Music Video" data-base="150">Reels / Music Video</button>
+              </div>
+            </div>
+
+            <div class="estimator-group">
+              <span class="estimator-label">02 // Final Cut Length</span>
+              <div class="chip-row" data-group="length">
+                <button type="button" class="choice-chip" data-val="Under 60s" data-mult="0.7">Under 60s</button>
+                <button type="button" class="choice-chip active" data-val="2–5 mins" data-mult="1">2–5 mins</button>
+                <button type="button" class="choice-chip" data-val="10+ mins" data-mult="1.5">10+ mins</button>
+              </div>
+            </div>
+
+            <div class="estimator-group">
+              <span class="estimator-label">03 // Turnaround &amp; Add-ons</span>
+              <div class="chip-row" data-group="addons">
+                <button type="button" class="choice-chip active" data-addon="Custom Color Grade" data-add="120">+ Color Grade</button>
+                <button type="button" class="choice-chip" data-addon="Sound Design &amp; Stems" data-add="90">+ Sound &amp; Stems</button>
+                <button type="button" class="choice-chip" data-addon="9:16 Social Cutdowns" data-add="80">+ 9:16 Cutdowns</button>
+                <button type="button" class="choice-chip" data-addon="Express 24-48h Rush" data-add="150">Express 24–48h</button>
+              </div>
+            </div>
+
+            <div class="contact-inputs-grid">
+              <input type="text" class="contact-input" id="booking-name" placeholder="Your name or brand" required />
+              <input type="url" class="contact-input" id="booking-footage" placeholder="Optional: Drive / Frame.io footage link" />
+            </div>
+
+            <div class="contact-actions-row">
+              <button type="submit" class="contact-btn" id="whatsapp-btn">SEND ON WHATSAPP &#8599;</button>
+              <span class="contact-note">REPLIES WITHIN A FEW HOURS</span>
+            </div>
+          </form>
+          <p class="contact-confirmation" id="booking-confirmation"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CINEMA LIGHTBOX MODAL -->
+  <div class="cinema-modal" id="cinema-modal" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <span class="modal-header-meta" id="modal-meta">PROJECT PREVIEW</span>
+        <button type="button" class="modal-close" id="modal-close">CLOSE &times;</button>
+      </div>
+      <div class="modal-stage">
+        <video id="modal-video" controls autoplay loop playsinline></video>
+      </div>
+      <div class="modal-controls">
+        <div class="modal-info">
+          <h3 class="modal-title" id="modal-title">Project Title</h3>
+          <p class="modal-desc" id="modal-desc">Project description.</p>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="modal-btn" id="modal-play-toggle">PAUSE REEL</button>
+          <a href="#contact" class="modal-btn primary" id="modal-book-btn">BOOK SIMILAR EDIT</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 9: FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-logo">BHVSH</div>
+        <ul class="footer-links">
+          <li><a href="#hero">Showreel</a></li>
+          <li><a href="#explainer">Services</a></li>
+          <li><a href="#work">Work</a></li>
+          <li><a href="#grades">Color Lab</a></li>
+          <li><a href="#packages">Packages</a></li>
+          <li><a href="#contact">Book Edit</a></li>
+        </ul>
+        <ul class="footer-socials">
+          <li><a href="#contact">Instagram</a></li>
+          <li><a href="#contact">YouTube</a></li>
+          <li><a href="#contact">Vimeo</a></li>
+          <li><a href="https://wa.me/919372690567" target="_blank" rel="noopener">WhatsApp</a></li>
+        </ul>
+      </div>
+      <div class="footer-bottom">
+        <p class="footer-copy">&copy; 2026 BHVSH Video Editor &amp; Post-Production Studio. All rights reserved.</p>
+        <p class="footer-credit">Design by <a href="https://wa.me/919324608194?text=Hi%20Sanket%2C%20I%20saw%20the%20BHVSH%20website!" target="_blank" rel="noopener">Sanket &#8599;</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==========================================================================
+       SCRIPTS: GSAP + SCROLLTRIGGER + LENIS + PROGRESSIVE FRAME SCRUBBING
+       ========================================================================== -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+
+  <!-- Studio Interaction & Scrubbing Script -->
+  <script src="js/main.js"></script>
+</body>
+</html>
