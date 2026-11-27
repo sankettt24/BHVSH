@@ -10,10 +10,11 @@ gsap.registerPlugin(ScrollTrigger);
 
 // Initialize Lenis Smooth Scroll
 const lenis = new Lenis({
-  duration: 1.2,
+  duration: 1.45,
   easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
   orientation: 'vertical',
   smoothWheel: true,
+  wheelMultiplier: 1.35,
   autoRaf: false
 });
 
@@ -21,7 +22,12 @@ gsap.ticker.add((time) => {
   lenis.raf(time * 1000);
 });
 
-lenis.on('scroll', ScrollTrigger.update);
+lenis.on('scroll', (e) => {
+  ScrollTrigger.update();
+  if (progressBar && typeof e.progress === 'number') {
+    progressBar.style.transform = `scaleY(${Math.max(0, Math.min(1, e.progress))})`;
+  }
+});
 gsap.ticker.lagSmoothing(0);
 
 // Smooth anchor navigation with Lenis
@@ -38,18 +44,20 @@ document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
 });
 
 // ==========================================================================
-// PROGRESSIVE KEYFRAME PRELOADER & HERO CANVAS SCRUBBING (300 FRAMES)
+// PROGRESSIVE KEYFRAME PRELOADER & SMOOTH HERO CANVAS SCRUBBING (300 FRAMES)
 // ==========================================================================
 const TOTAL_FRAMES = 300;
 const FPS = 24;
-const KEYFRAME_STEP = 2; // Load 150 evenly spaced keyframes first for fast sharp unlock
+const KEYFRAME_STEP = 3; // Load 100 keyframes first for quick unlock, stream rest gently
 const frames = new Array(TOTAL_FRAMES);
 let keyframeTotal = 0;
 let keyframeLoaded = 0;
 let siteInitialized = false;
 
 const canvas = document.getElementById('hero-canvas');
-const ctx = canvas.getContext('2d');
+const ctx = canvas.getContext('2d', { alpha: false });
+canvas.width = 1280;
+canvas.height = 720;
 
 const loaderBar = document.getElementById('loader-bar');
 const loaderStatus = document.getElementById('loader-status');
@@ -101,37 +109,39 @@ const hudFrame = document.getElementById('hud-frame');
 const heroScrollCue = document.getElementById('hero-scroll-cue');
 
 let currentFrameIndex = 0;
+let lastRenderedPos = -1;
 
-function isImageReady(img) {
-  return img && img.complete && img.naturalWidth > 0;
+function isSourceReady(idx) {
+  const img = frames[idx];
+  return img && img.complete && img.naturalWidth > 0 ? img : null;
 }
 
 function getNearestLoadedFrame(index) {
-  if (isImageReady(frames[index])) return frames[index];
+  const direct = isSourceReady(index);
+  if (direct) return direct;
   for (let offset = 1; offset < TOTAL_FRAMES; offset++) {
-    if (index - offset >= 0 && isImageReady(frames[index - offset])) return frames[index - offset];
-    if (index + offset < TOTAL_FRAMES && isImageReady(frames[index + offset])) return frames[index + offset];
+    if (index - offset >= 0) {
+      const prev = isSourceReady(index - offset);
+      if (prev) return prev;
+    }
+    if (index + offset < TOTAL_FRAMES) {
+      const next = isSourceReady(index + offset);
+      if (next) return next;
+    }
   }
   return null;
 }
 
-function drawImageCover(targetCtx, targetCanvas, img) {
-  if (!isImageReady(img)) return;
-  const cw = targetCanvas.width;
-  const ch = targetCanvas.height;
-  const iw = img.naturalWidth || img.width;
-  const ih = img.naturalHeight || img.height;
-
-  const ratio = Math.max(cw / iw, ch / ih);
-  const nw = iw * ratio;
-  const nh = ih * ratio;
-  const cx = (cw - nw) / 2;
-  const cy = (ch - nh) / 2;
-
-  targetCtx.imageSmoothingEnabled = true;
-  targetCtx.imageSmoothingQuality = 'high';
-  targetCtx.clearRect(0, 0, cw, ch);
-  targetCtx.drawImage(img, cx, cy, nw, nh);
+function warmDecodeWindow(centerIdx) {
+  const start = Math.max(0, centerIdx - 6);
+  const end = Math.min(TOTAL_FRAMES - 1, centerIdx + 12);
+  for (let i = start; i <= end; i++) {
+    const img = frames[i];
+    if (img && img.complete && !img._decoded && typeof img.decode === 'function') {
+      img._decoded = true;
+      img.decode().catch(() => { });
+    }
+  }
 }
 
 function formatTimecode(frameIdx) {
@@ -142,28 +152,41 @@ function formatTimecode(frameIdx) {
   return `TC 00:${mm}:${ss}:${ff}`;
 }
 
-function renderFrame(index) {
-  currentFrameIndex = Math.max(0, Math.min(TOTAL_FRAMES - 1, index));
-  const frameToDraw = getNearestLoadedFrame(currentFrameIndex);
-  if (frameToDraw) {
-    drawImageCover(ctx, canvas, frameToDraw);
-  }
-  if (hudTimecode) {
-    hudTimecode.textContent = formatTimecode(currentFrameIndex);
-  }
-  if (hudFrame) {
-    const frameNum = String(currentFrameIndex + 1).padStart(3, '0');
-    hudFrame.textContent = `FR ${frameNum} / ${TOTAL_FRAMES} • 24 FPS`;
-  }
-}
+function renderBlendedFrame(exactPos, force = false) {
+  const clampedPos = Math.max(0, Math.min(TOTAL_FRAMES - 1, exactPos));
+  if (!force && Math.abs(clampedPos - lastRenderedPos) < 0.008) return;
+  lastRenderedPos = clampedPos;
 
-function resizeCanvas() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-  canvas.width = window.innerWidth * dpr;
-  canvas.height = window.innerHeight * dpr;
-  renderFrame(currentFrameIndex);
+  const baseIdx = Math.floor(clampedPos);
+  const nextIdx = Math.min(TOTAL_FRAMES - 1, baseIdx + 1);
+  const frac = clampedPos - baseIdx;
+
+  const baseImg = getNearestLoadedFrame(baseIdx);
+  const nextImg = frac > 0.02 ? getNearestLoadedFrame(nextIdx) : null;
+
+  if (baseImg) {
+    ctx.globalAlpha = 1;
+    ctx.drawImage(baseImg, 0, 0, canvas.width, canvas.height);
+    if (nextImg && nextImg !== baseImg) {
+      ctx.globalAlpha = frac;
+      ctx.drawImage(nextImg, 0, 0, canvas.width, canvas.height);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  const roundedIdx = Math.round(clampedPos);
+  if (roundedIdx !== currentFrameIndex || force) {
+    currentFrameIndex = roundedIdx;
+    warmDecodeWindow(currentFrameIndex);
+    if (hudTimecode) {
+      hudTimecode.textContent = formatTimecode(currentFrameIndex);
+    }
+    if (hudFrame) {
+      const frameNum = String(currentFrameIndex + 1).padStart(3, '0');
+      hudFrame.textContent = `FR ${frameNum} / ${TOTAL_FRAMES} • 24 FPS`;
+    }
+  }
 }
-window.addEventListener('resize', resizeCanvas);
 
 function loadSingleFrame(idx, isKeyframe) {
   const img = new Image();
@@ -186,7 +209,7 @@ function loadSingleFrame(idx, isKeyframe) {
   frames[idx] = img;
 }
 
-// Phase 1: Load keyframes (0, 4, 8, ..., 296, 299)
+// Phase 1: Load keyframes evenly across all 300 frames
 const keyframeIndices = [];
 for (let i = 0; i < TOTAL_FRAMES; i += KEYFRAME_STEP) {
   keyframeIndices.push(i);
@@ -197,14 +220,24 @@ if (!keyframeIndices.includes(TOTAL_FRAMES - 1)) {
 keyframeTotal = keyframeIndices.length;
 keyframeIndices.forEach((idx) => loadSingleFrame(idx, true));
 
-// Phase 2: Stream remaining intermediate frames silently in background
+// Phase 2: Stream remaining frames in gentle batches so scroll stays uninterrupted
 function loadRemainingFrames() {
   const keySet = new Set(keyframeIndices);
+  const remaining = [];
   for (let i = 0; i < TOTAL_FRAMES; i++) {
-    if (!keySet.has(i)) {
-      loadSingleFrame(i, false);
+    if (!keySet.has(i)) remaining.push(i);
+  }
+  let cursor = 0;
+  function loadBatch() {
+    const end = Math.min(remaining.length, cursor + 20);
+    for (; cursor < end; cursor++) {
+      loadSingleFrame(remaining[cursor], false);
+    }
+    if (cursor < remaining.length) {
+      setTimeout(loadBatch, 45);
     }
   }
+  loadBatch();
 }
 
 // Safety fallback so preloader never stalls
@@ -222,7 +255,7 @@ function initHeroAndSite() {
   loaderStatus.textContent = 'A PORTFOLIO IN MOTION — ROLLING CAMERA';
   slateTimer = setTimeout(() => dismissSlate(false), 650);
 
-  resizeCanvas();
+  renderBlendedFrame(0, true);
   initEditBay();
 
   // HERO GSAP SCRUBBING & STORY OVERLAYS
@@ -253,38 +286,70 @@ function initHeroAndSite() {
         }
 
         el.style.opacity = opacity;
-        el.style.transform = `translateY(${(1 - opacity) * 20}px)`;
+        el.style.transform = `translate3d(0, ${(1 - opacity) * 20}px, 0)`;
       } else {
         el.style.opacity = 0;
-        el.style.transform = 'translateY(20px)';
+        el.style.transform = 'translate3d(0, 20px, 0)';
       }
     });
   }
 
   updateOverlays(0.05);
 
+  let targetHeroProgress = 0;
+  let lerpedHeroProgress = 0;
+  let heroRafActive = false;
+
+  function stepHeroScrub() {
+    const diff = targetHeroProgress - lerpedHeroProgress;
+    if (Math.abs(diff) < 0.0002) {
+      lerpedHeroProgress = targetHeroProgress;
+      heroRafActive = false;
+    } else {
+      lerpedHeroProgress += diff * 0.085;
+      requestAnimationFrame(stepHeroScrub);
+    }
+
+    renderBlendedFrame(lerpedHeroProgress * (TOTAL_FRAMES - 1));
+    updateOverlays(Math.max(0.05, lerpedHeroProgress));
+    if (heroScrollCue) {
+      heroScrollCue.style.opacity = lerpedHeroProgress > 0.03 ? '0' : '1';
+    }
+  }
+
   ScrollTrigger.create({
     trigger: '#hero',
     start: 'top top',
     end: 'bottom bottom',
-    scrub: 0.25,
+    scrub: true,
     onUpdate: (self) => {
-      const progress = self.progress;
-      const frameIdx = Math.floor(progress * (TOTAL_FRAMES - 1));
-      renderFrame(frameIdx);
-      updateOverlays(Math.max(0.05, progress));
-      if (heroScrollCue) {
-        heroScrollCue.style.opacity = progress > 0.03 ? '0' : '1';
+      targetHeroProgress = self.progress;
+      if (!heroRafActive) {
+        heroRafActive = true;
+        requestAnimationFrame(stepHeroScrub);
       }
     }
   });
 
-  window.addEventListener('scroll', () => {
-    const winHeight = window.innerHeight;
-    const docHeight = document.documentElement.scrollHeight - winHeight;
-    const overallProgress = docHeight > 0 ? Math.max(0, Math.min(1, window.scrollY / docHeight)) : 0;
-    progressBar.style.height = `${overallProgress * 100}vh`;
-  });
+  // Pause/play ambient looping videos only when near the viewport to keep scrolling smooth
+  const ambientVideos = document.querySelectorAll('.craft-video, .aspect-frame video');
+  if ('IntersectionObserver' in window && ambientVideos.length) {
+    const videoObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const vid = entry.target;
+        if (entry.isIntersecting) {
+          vid.play().catch(() => { });
+        } else {
+          vid.pause();
+        }
+      });
+    }, { rootMargin: '250px 0px' });
+
+    ambientVideos.forEach((vid) => {
+      vid.pause();
+      videoObserver.observe(vid);
+    });
+  }
 
   // SECTION 2: STICKY EXPLAINER IMAGE SWAPPING
   const explainerImages = [
@@ -319,7 +384,7 @@ function initHeroAndSite() {
     scrollTrigger: {
       trigger: '#craft-rail',
       pin: true,
-      scrub: 1,
+      scrub: true,
       start: 'top top',
       end: '+=3200'
     }
@@ -337,27 +402,30 @@ function initHeroAndSite() {
     }
   });
 
-  // SECTION 5: REVERSE PARALLAX COLUMNS
-  gsap.to('#col-1, #col-3', {
-    yPercent: -15,
-    ease: 'none',
-    scrollTrigger: {
-      trigger: '#columns',
-      start: 'top bottom',
-      end: 'bottom top',
-      scrub: true
-    }
-  });
+  // SECTION 5: REVERSE PARALLAX COLUMNS (Desktop 3-column grid only; disable on stacked mobile)
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 961px)', () => {
+    gsap.to('#col-1, #col-3', {
+      yPercent: -15,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '#columns',
+        start: 'top bottom',
+        end: 'bottom top',
+        scrub: true
+      }
+    });
 
-  gsap.to('#col-2', {
-    yPercent: 15,
-    ease: 'none',
-    scrollTrigger: {
-      trigger: '#columns',
-      start: 'top bottom',
-      end: 'bottom top',
-      scrub: true
-    }
+    gsap.to('#col-2', {
+      yPercent: 15,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '#columns',
+        start: 'top bottom',
+        end: 'bottom top',
+        scrub: true
+      }
+    });
   });
 
   ScrollTrigger.refresh();
@@ -405,7 +473,7 @@ function openCinemaModal(card) {
   modalVideo.style.display = 'block';
   modalVideo.src = ds.video;
   modalVideo.currentTime = 0;
-  modalVideo.play().catch(() => {});
+  modalVideo.play().catch(() => { });
   modalPlayToggle.textContent = 'PAUSE REEL';
 }
 
@@ -425,7 +493,7 @@ workCards.forEach((card) => {
 
 modalPlayToggle.addEventListener('click', () => {
   if (modalVideo.paused) {
-    modalVideo.play().catch(() => {});
+    modalVideo.play().catch(() => { });
     modalPlayToggle.textContent = 'PAUSE REEL';
   } else {
     modalVideo.pause();
@@ -610,7 +678,7 @@ function initEditBay() {
       bayVideo.src = item.video;
     }
     if (isPlaying) {
-      bayVideo.play().catch(() => {});
+      bayVideo.play().catch(() => { });
     } else {
       bayVideo.pause();
     }
@@ -659,7 +727,7 @@ function initEditBay() {
     btnPlay.textContent = isPlaying ? 'Ⅱ' : '▶';
     btnPlay.setAttribute('aria-pressed', String(isPlaying));
     if (isPlaying) {
-      bayVideo.play().catch(() => {});
+      bayVideo.play().catch(() => { });
     } else {
       bayVideo.pause();
     }
@@ -765,8 +833,8 @@ let activeAudioNodes = [];
 
 function stopDemoAudio() {
   activeAudioNodes.forEach((node) => {
-    try { node.stop(); } catch (_) {}
-    try { node.disconnect(); } catch (_) {}
+    try { node.stop(); } catch (_) { }
+    try { node.disconnect(); } catch (_) { }
   });
   activeAudioNodes = [];
   audioRawBtn.classList.remove('active');
